@@ -75,12 +75,20 @@ impl Shared {
     pub fn set_family(&self, name: &str) {
         let sys = name.is_empty() || !self.has_family(name);
         let text = if sys {
-            if self.has_family(TEXT_VARIABLE_TEXT) { TEXT_VARIABLE_TEXT } else { TEXT }
+            if self.has_family(TEXT_VARIABLE_TEXT) {
+                TEXT_VARIABLE_TEXT
+            } else {
+                TEXT
+            }
         } else {
             name
         };
         let display = if sys {
-            if self.has_family(TEXT_VARIABLE_DISPLAY) { TEXT_VARIABLE_DISPLAY } else { TEXT }
+            if self.has_family(TEXT_VARIABLE_DISPLAY) {
+                TEXT_VARIABLE_DISPLAY
+            } else {
+                TEXT
+            }
         } else {
             name
         };

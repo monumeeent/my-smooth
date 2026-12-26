@@ -248,22 +248,14 @@ pub fn icon(id: &str, px: i32) -> Option<Pixels> {
 fn direct_icon(id: &str, px: i32) -> Option<Pixels> {
     unsafe {
         let trimmed = id.trim_matches('"');
-        let (path, index) = trimmed.rsplit_once(',').map_or((trimmed, 0), |(path, index)| {
-            (path.trim_matches('"'), index.trim().parse::<i32>().unwrap_or(0).max(0))
-        });
+        let (path, index) = trimmed.rsplit_once(',').map_or((trimmed, 0), |(path, index)| (path.trim_matches('"'), index.trim().parse::<i32>().unwrap_or(0).max(0)));
         let path = Path::new(path);
         if !path.is_file() {
             return None;
         }
         let wide: Vec<u16> = path.to_string_lossy().encode_utf16().chain(std::iter::once(0)).collect();
         let mut sh: SHFILEINFOW = SHFILEINFOW::default();
-        let ok = SHGetFileInfoW(
-            PCWSTR(wide.as_ptr()),
-            Default::default(),
-            Some(&mut sh),
-            std::mem::size_of::<SHFILEINFOW>() as u32,
-            SHGFI_ICON | SHGFI_LARGEICON,
-        );
+        let ok = SHGetFileInfoW(PCWSTR(wide.as_ptr()), Default::default(), Some(&mut sh), std::mem::size_of::<SHFILEINFOW>() as u32, SHGFI_ICON | SHGFI_LARGEICON);
         if ok != 0 && !sh.hIcon.is_invalid() {
             let p = image::from_hicon(sh.hIcon);
             let _ = DestroyIcon(sh.hIcon);
