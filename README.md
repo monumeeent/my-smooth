@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/banner.webp" width="100%" alt="The bar over three wallpapers: its glass takes their colours while the pill shows music, a message and the volume"></p>
 <h1 align="center">Smooth</h1>
-<p align="center">A shell for Windows 11: a floating bar of glass islands, and one pill that grows into whatever you need.</p>
+<p align="center">A shell for Windows 10 and 11: a floating bar of glass islands, and one pill that grows into whatever you need.</p>
 
 ![Dark theme: quick settings, home panel and Start above the bar](docs/images/dark.jpg)
 
@@ -114,7 +114,7 @@ Visual Studio C++ build tools, and run `cargo build --release`; the program is t
 `--quit` ends it, and `--uninstall` (or *Installed apps* in Windows) removes it. Settings, to-dos and the rest live in
 `%LOCALAPPDATA%\Smooth`; `config.toml` can be edited by hand.
 
-Needs Windows 11 on x64. So far it has run on one build of Windows, 26300.
+Supports Windows 10 and Windows 11 on x64. Windows 11 supplies live host-backdrop blur; Windows 10 uses a blurred wallpaper automatically.
 
 **Updates** come from inside. When there is a new version, the pill says so; a click shows what is new, and *Update now* brings
 it. Smooth is back within a second or two, with a running timer still running. If the new version does not start, the old one takes its place

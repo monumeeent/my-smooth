@@ -224,6 +224,11 @@ pub fn icon(id: &str, px: i32) -> Option<Pixels> {
     if let Some(app) = id.strip_prefix(STEAM) {
         return steam_icon(app, px);
     }
+    if id.contains(":\\") || id.starts_with("\\\\") {
+        if let Some(p) = direct_icon(id, px) {
+            return Some(p);
+        }
+    }
     unsafe {
         let it = item(id).ok()?;
         if let Some(p) = drawn(&it, px) {
@@ -234,6 +239,45 @@ pub fn icon(id: &str, px: i32) -> Option<Pixels> {
         let p = image::from_hbitmap(b);
         let _ = DeleteObject(b.into());
         p.map(image::trim)
+    }
+}
+
+/// Extract a desktop or Start-menu shortcut icon without relying on the AppsFolder image
+/// factory. This is the important fallback on Windows 10, where package shell items and
+/// their icon handlers are not always available even though the executable is.
+fn direct_icon(id: &str, px: i32) -> Option<Pixels> {
+    unsafe {
+        let trimmed = id.trim_matches('"');
+        let (path, index) = trimmed.rsplit_once(',').map_or((trimmed, 0), |(path, index)| {
+            (path.trim_matches('"'), index.trim().parse::<i32>().unwrap_or(0).max(0))
+        });
+        let path = Path::new(path);
+        if !path.is_file() {
+            return None;
+        }
+        let wide: Vec<u16> = path.to_string_lossy().encode_utf16().chain(std::iter::once(0)).collect();
+        let mut sh: SHFILEINFOW = SHFILEINFOW::default();
+        let ok = SHGetFileInfoW(
+            PCWSTR(wide.as_ptr()),
+            Default::default(),
+            Some(&mut sh),
+            std::mem::size_of::<SHFILEINFOW>() as u32,
+            SHGFI_ICON | SHGFI_LARGEICON,
+        );
+        if ok != 0 && !sh.hIcon.is_invalid() {
+            let p = image::from_hicon(sh.hIcon);
+            let _ = DestroyIcon(sh.hIcon);
+            if let Some(p) = p {
+                return Some(image::trim(p));
+            }
+        }
+        let mut h = HICON::default();
+        if SHDefExtractIconW(PCWSTR(wide.as_ptr()), index, 0, Some(&mut h), None, px as u32).ok().ok().is_some() && !h.is_invalid() {
+            let p = image::from_hicon(h);
+            let _ = DestroyIcon(h);
+            return p.map(image::trim);
+        }
+        None
     }
 }
 /// The icon straight from the file it is in. The usual way leaves every icon it has touched in a

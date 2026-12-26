@@ -15,6 +15,10 @@ use windows_numerics::{Matrix3x2, Vector2};
 
 const ICONS: &str = "Segoe Fluent Icons";
 const ICONS_FALLBACK: &str = "Segoe MDL2 Assets";
+const ICONS_LEGACY: &str = "Segoe UI Symbol";
+const TEXT: &str = "Segoe UI";
+const TEXT_VARIABLE_TEXT: &str = "Segoe UI Variable Text";
+const TEXT_VARIABLE_DISPLAY: &str = "Segoe UI Variable Display";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub enum Align {
@@ -70,7 +74,17 @@ impl Shared {
     /// Empty name: the system's own typeface.
     pub fn set_family(&self, name: &str) {
         let sys = name.is_empty() || !self.has_family(name);
-        *self.family.borrow_mut() = if sys { ("Segoe UI Variable Text".into(), "Segoe UI Variable Display".into()) } else { (name.into(), name.into()) };
+        let text = if sys {
+            if self.has_family(TEXT_VARIABLE_TEXT) { TEXT_VARIABLE_TEXT } else { TEXT }
+        } else {
+            name
+        };
+        let display = if sys {
+            if self.has_family(TEXT_VARIABLE_DISPLAY) { TEXT_VARIABLE_DISPLAY } else { TEXT }
+        } else {
+            name
+        };
+        *self.family.borrow_mut() = (text.into(), display.into());
         self.formats.borrow_mut().clear();
         self.widths.borrow_mut().clear();
     }
@@ -89,7 +103,14 @@ impl Shared {
         unsafe {
             let fam = self.family.borrow();
             let name = if icon {
-                HSTRING::from(if self.has_family(ICONS) { ICONS } else { ICONS_FALLBACK })
+                let family = if self.has_family(ICONS) {
+                    ICONS
+                } else if self.has_family(ICONS_FALLBACK) {
+                    ICONS_FALLBACK
+                } else {
+                    ICONS_LEGACY
+                };
+                HSTRING::from(family)
             } else if size >= 18.0 {
                 fam.1.clone()
             } else {
