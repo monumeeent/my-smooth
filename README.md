@@ -111,6 +111,14 @@ smooth.exe --install    copies it to your programs, with a shortcut
 The file is not signed, so Windows may warn about it the first time. To build it yourself, get [Rust](https://rustup.rs) and the
 Visual Studio C++ build tools, and run `cargo build --release`; the program is then in `target\release`.
 
+To build without using a local, low-end PC:
+
+1. Push this repository to GitHub.
+2. Open **Actions** and select **ci**.
+3. Choose **Run workflow** for a manual build, or push a commit to `main`.
+4. Open the completed run and download **smooth-x64** from **Artifacts**.
+5. The artifact contains `smooth.exe` and `smooth.exe.sha256`.
+
 `--quit` ends it, and `--uninstall` (or *Installed apps* in Windows) removes it. Settings, to-dos and the rest live in
 `%LOCALAPPDATA%\Smooth`; `config.toml` can be edited by hand.
 
