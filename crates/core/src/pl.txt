@@ -69,6 +69,7 @@ Add to today: lunch 13:00 = Dodaj na dziś: obiad 13:00
 Add to this day: lunch 13:00 = Dodaj na ten dzień: obiad 13:00
 Smooth is still running = Smooth nadal działa
 A shell for Windows 11 = Powłoka dla Windows 11
+A shell for Windows = Powłoka dla Windows
 Remove Smooth from this computer? = Usunąć Smooth z tego komputera?
 Delete your settings, notes and lists too? = Usunąć też Twoje ustawienia, notatki i listy?
 Smooth has been removed. = Smooth został usunięty.
